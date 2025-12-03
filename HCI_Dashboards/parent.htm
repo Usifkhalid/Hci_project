@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Parent Dashboard — Daily Bite-Size</title>
+    <style>
+      :root {
+        --bg1: #0b1020;
+        --bg2: #101423;
+        --ink: #e5e7eb;
+        --muted: #9aa3b2;
+        --line: rgba(255, 255, 255, 0.12);
+        --card: rgba(255, 255, 255, 0.06);
+        --primary: #60a5fa;
+        --ok: #34d399;
+        --warn: #fbbf24;
+        --radius: 18px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        color: var(--ink);
+        font-family: Inter, system-ui, Segoe UI, Roboto, Arial;
+        background: linear-gradient(180deg, var(--bg1), var(--bg2));
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+      }
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+      }
+      .side {
+        border-right: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(8px);
+      }
+      .brand {
+        padding: 18px 16px;
+        font-weight: 800;
+        border-bottom: 1px solid var(--line);
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        gap: 6px;
+      }
+      .nav a {
+        background: none;
+        border: 1px solid transparent;
+        color: var(--ink);
+        padding: 9px 11px;
+        border-radius: 12px;
+        cursor: pointer;
+        text-align: left;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+      }
+      .nav a.is-active {
+        background: var(--card);
+        border-color: var(--line);
+      }
+      .main {
+        padding: 24px 22px 28px;
+        max-width: 980px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 6px;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+      p {
+        color: var(--muted);
+        margin: 4px 0;
+      }
+      .card {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25);
+      }
+      .pad {
+        padding: 18px 18px 20px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1.4fr 0.8fr;
+        gap: 18px;
+        margin-top: 18px;
+      }
+      @media (max-width: 1000px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .progress {
+        height: 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+      }
+      .bar {
+        height: 100%;
+        background: linear-gradient(90deg, #34d399, #a7f3d0);
+        width: 0%;
+        transition: 0.6s;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .kpi {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .heat {
+        display: grid;
+        grid-template-columns: repeat(14, 12px);
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .cell {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--line);
+      }
+      .cell.hit {
+        background: linear-gradient(180deg, #34d399, #10b981);
+        border-color: rgba(16, 185, 129, 0.5);
+      }
+      .cell.miss {
+        background: linear-gradient(180deg, #fb7185, #f43f5e);
+        border-color: rgba(244, 63, 94, 0.5);
+      }
+      .btn {
+        border: none;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-weight: 700;
+        cursor: pointer;
+        color: #0b1220;
+        background: linear-gradient(180deg, #93c5fd, #60a5fa);
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      /* fine-tune spacing in Notifications & Updates */
+      .prefs {
+        margin-top: 10px;
+      }
+      .prefs label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 6px;
+        font-size: 14px;
+      }
+      .prefs input[type="checkbox"] {
+        margin: 0;
+      }
+      .toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        background: rgba(17, 24, 39, 0.85);
+        color: var(--ink);
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        padding: 12px 14px;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: 0.3s;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      :focus-visible {
+        outline: 2px solid #93c5fd;
+        outline-offset: 3px;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="side">
+        <div class="brand">Daily • Bite-Size</div>
+        <nav class="nav" aria-label="Parent navigation">
+          <a href="parent.htm" class="is-active">🏠 Parent Dashboard</a>
+          <a href="parent-weekly.htm">📊 Weekly Report</a>
+          <a href="parent-notify.htm">🔔 Notifications</a>
+          <a href="parent-settings.htm">⚙️ Settings</a>
+          <a
+            href="index.htm"
+            style="
+              margin-top: 12px;
+              padding-top: 12px;
+              border-top: 1px solid var(--line);
+              color: var(--muted);
+            "
+            >🚪 Logout</a
+          >
+        </nav>
+      </aside>
+
+      <main class="main">
+        <h1>Welcome, Ahmed 👋</h1>
+        <p>Here’s how Omar is doing today.</p>
+
+        <div class="grid">
+          <!-- Left Column -->
+          <section class="card pad">
+            <h2>Omar’s Progress Summary</h2>
+            <p style="margin-top: 2px">Date: <span id="date"></span></p>
+            <div class="kpis">
+              <div class="kpi">
+                <strong>🔥 Streak</strong>
+                <p id="streak">7 days</p>
+              </div>
+              <div class="kpi">
+                <strong>⭐ XP</strong>
+                <p id="xp">1250 XP</p>
+              </div>
+              <div class="kpi">
+                <strong>🎯 Completion</strong>
+                <p id="todayStatus">✅ Done Today</p>
+              </div>
+            </div>
+
+            <div style="margin-top: 12px">
+              <p>Weekly Completion Rate</p>
+              <div class="progress"><div class="bar" id="weekBar"></div></div>
+              <p style="font-size: 14px; margin-top: 4px">
+                5 of 7 challenges completed
+              </p>
+            </div>
+
+            <h2 style="margin-top: 18px">14-Day Heatmap</h2>
+            <div class="heat" id="heat"></div>
+            <p style="font-size: 12px; color: var(--muted); margin-top: 4px">
+              🟩 Done &nbsp; 🟥 Missed &nbsp; ⬜ Not Started
+            </p>
+
+            <div style="margin-top: 18px" class="row">
+              <button class="btn" id="encourageBtn">
+                👏 Send Encouragement
+              </button>
+              <button class="btn ghost" id="reportBtn">
+                📈 View Full Report
+              </button>
+            </div>
+          </section>
+
+          <!-- Right Column -->
+          <section class="card pad">
+            <h2>Notifications & Updates</h2>
+            <p style="margin-bottom: 10px">
+              Stay informed about Omar’s learning.
+            </p>
+            <div class="prefs">
+              <label>
+                <input type="checkbox" id="dailyToggle" />
+                Daily completion alerts
+              </label>
+              <label>
+                <input type="checkbox" id="weeklyToggle" />
+                Weekly summary reports
+              </label>
+              <label>
+                <input type="checkbox" id="missToggle" />
+                Missed‑challenge reminders
+              </label>
+            </div>
+            <div style="margin-top: 14px">
+              <button class="btn" id="saveNotif">Save Preferences</button>
+            </div>
+
+            <div style="margin-top: 18px">
+              <h2>Recent Updates</h2>
+              <ul
+                id="updates"
+                style="
+                  padding-left: 18px;
+                  margin-top: 8px;
+                  color: var(--muted);
+                  font-size: 14px;
+                "
+              >
+                <li>✅ Omar completed today’s challenge.</li>
+                <li>📊 Weekly report generated Friday.</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+
+      // demo data
+      const state = {
+        streak: 7,
+        xp: 1250,
+        weekComplete: 5,
+        history: generateHistory(),
+      };
+      function generateHistory() {
+        const obj = {};
+        for (let i = 13; i >= 0; i--) {
+          const date = new Date(Date.now() - i * 86400000)
+            .toISOString()
+            .slice(0, 10);
+          obj[date] = Math.random() > 0.2 ? 1 : 0;
+        }
+        return obj;
+      }
+      function render() {
+        $("#date").textContent = new Date().toDateString();
+        $("#streak").textContent = `${state.streak} days`;
+        $("#xp").textContent = `${state.xp} XP`;
+        $("#todayStatus").textContent =
+          Math.random() > 0.1 ? "✅ Done Today" : "❌ Missed";
+        $("#weekBar").style.width = (state.weekComplete / 7) * 100 + "%";
+        const heat = $("#heat");
+        heat.innerHTML = "";
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(Date.now() - i * 86400000)
+            .toISOString()
+            .slice(0, 10);
+          const c = document.createElement("div");
+          c.className = "cell";
+          if (state.history[d] === 1) c.classList.add("hit");
+          else if (state.history[d] === 0) c.classList.add("miss");
+          heat.appendChild(c);
+        }
+      }
+      render();
+
+      $("#encourageBtn").addEventListener("click", () =>
+        toast("👏 Message sent to Omar: “Proud of you!”")
+      );
+      $("#reportBtn").addEventListener("click", () =>
+        toast("📈 Opening full weekly report...")
+      );
+      $("#saveNotif").addEventListener("click", () =>
+        toast("🔔 Notification preferences saved.")
+      );
+
+      function toast(msg) {
+        const t = $("#toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 3000);
+      }
+    </script>
+  </body>
+</html>

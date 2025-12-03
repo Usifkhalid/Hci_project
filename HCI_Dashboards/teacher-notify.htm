@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Notifications — Teacher • Daily Bite-Size</title>
+    <style>
+      :root {
+        --bg1: #020617;
+        --bg2: #020617;
+        --ink: #e5e7eb;
+        --muted: #9aa3b2;
+        --line: rgba(148, 163, 184, 0.4);
+        --card: rgba(15, 23, 42, 0.9);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          Segoe UI, Roboto, sans-serif;
+        color: var(--ink);
+        background: radial-gradient(
+            900px 650px at 0% 0%,
+            rgba(59, 130, 246, 0.35),
+            transparent 65%
+          ),
+          radial-gradient(
+            900px 650px at 100% 0%,
+            rgba(147, 51, 234, 0.35),
+            transparent 65%
+          ),
+          linear-gradient(180deg, var(--bg1), var(--bg2));
+      }
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 240px 1fr;
+      }
+      @media (max-width: 880px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+      }
+      .side {
+        border-right: 1px solid var(--line);
+        background: rgba(15, 23, 42, 0.92);
+      }
+      .brand {
+        padding: 18px 16px;
+        border-bottom: 1px solid var(--line);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 11px;
+      }
+      .nav {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .nav a {
+        display: block;
+        text-decoration: none;
+        color: var(--ink);
+        padding: 9px 11px;
+        border-radius: 10px;
+        font-size: 13px;
+        border: 1px solid transparent;
+      }
+      .nav a.is-active {
+        background: rgba(37, 99, 235, 0.16);
+        border-color: rgba(96, 165, 250, 0.55);
+      }
+      .nav a span {
+        margin-left: 6px;
+      }
+      .main {
+        padding: 20px 18px 24px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+      }
+      p {
+        margin: 4px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .card {
+        margin-top: 18px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        padding: 16px 16px 18px;
+        max-width: 520px;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--ink);
+        margin-top: 8px;
+      }
+      input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+      }
+      .hint {
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="side">
+        <div class="brand">Daily • Bite-Size</div>
+        <nav class="nav" aria-label="Teacher navigation">
+          <a href="teacher.htm">🏫 <span>Dashboard Home</span></a>
+          <a href="teacher-create.htm">📝 <span>Create / Assign</span></a>
+          <a href="teacher-progress.htm">📋 <span>Class Progress</span></a>
+          <a href="teacher-reports.htm">📊 <span>Weekly Report</span></a>
+          <a href="teacher-notify.htm" class="is-active"
+            >🔔 <span>Notifications</span></a
+          >
+          <a href="teacher-library.htm">📚 <span>Content Library</span></a>
+          <a href="index.htm" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted);">🚪 <span>Logout</span></a>
+        </nav>
+      </aside>
+      <main class="main">
+        <h1>Notification Settings</h1>
+        <p>Choose which automatic emails and alerts you want.</p>
+
+        <section class="card">
+          <label><input type="checkbox" checked /> Daily class summary</label>
+          <label><input type="checkbox" checked /> Weekly report email</label>
+          <label><input type="checkbox" checked /> Alert if completion &lt; 70%</label>
+          <p class="hint">This is a visual prototype — no real emails are sent.</p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
+
+

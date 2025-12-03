@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Daily Bite-Size — Student Dashboard</title>
+    <style>
+      :root {
+        --bg1: #0b1020;
+        --bg2: #101423;
+        --ink: #e5e7eb;
+        --muted: #9aa3b2;
+        --line: rgba(255, 255, 255, 0.12);
+        --card: rgba(255, 255, 255, 0.06);
+        --glass: rgba(255, 255, 255, 0.08);
+        --primary: #60a5fa;
+        --ok: #34d399;
+        --warn: #fbbf24;
+        --danger: #fb7185;
+        --violet: #a78bfa;
+        --radius: 18px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font-family: Inter, system-ui, Segoe UI, Roboto, Arial;
+        background: radial-gradient(
+            900px 600px at -10% -10%,
+            #1d4ed8 0%,
+            transparent 60%
+          ),
+          radial-gradient(900px 600px at 110% 10%, #7c3aed 0%, transparent 60%),
+          linear-gradient(180deg, var(--bg1), var(--bg2));
+      }
+      /* layout */
+      .app {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+      }
+      @media (max-width: 960px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .side {
+          position: sticky;
+          top: 0;
+          z-index: 30;
+        }
+      }
+      .side {
+        border-right: 1px solid var(--line);
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.05),
+          rgba(255, 255, 255, 0.02)
+        );
+        backdrop-filter: saturate(1.2) blur(8px);
+      }
+      .brand {
+        padding: 18px 16px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        border-bottom: 1px solid var(--line);
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 12px;
+      }
+      .nav button {
+        text-align: left;
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .nav button[aria-current="page"] {
+        background: var(--card);
+        border-color: var(--line);
+      }
+      .main {
+        padding: 18px;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: 1.4fr 0.8fr;
+      }
+      @media (max-width: 1100px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25);
+      }
+      .pad {
+        padding: 18px;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .right {
+        margin-left: auto;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 6px;
+      }
+      p {
+        margin: 6px 0;
+        color: var(--muted);
+      }
+      .div {
+        height: 1px;
+        background: var(--line);
+        margin: 10px 0;
+      }
+      .pill {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        border: 1px dashed var(--line);
+        border-radius: 999px;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .btn {
+        appearance: none;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-weight: 700;
+        cursor: pointer;
+        color: #0b1220;
+        background: linear-gradient(180deg, #93c5fd, #60a5fa);
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .btn.ghost {
+        background: transparent;
+        color: var(--ink);
+        border-color: var(--line);
+      }
+      .progress {
+        height: 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #34d399, #a7f3d0);
+        transition: width 0.6s ease;
+      }
+      .badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .badge.lock {
+        opacity: 0.55;
+      }
+      .heat {
+        display: grid;
+        grid-template-columns: repeat(14, 12px);
+        gap: 6px;
+      }
+      .cell {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .cell.hit {
+        background: linear-gradient(180deg, #34d399, #10b981);
+        border-color: rgba(16, 185, 129, 0.5);
+      }
+      .cell.miss {
+        background: linear-gradient(180deg, #fb7185, #f43f5e);
+        border-color: rgba(244, 63, 94, 0.5);
+      }
+      .legend {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .kpi {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 12px;
+      }
+      .flame {
+        display: inline-block;
+        filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6));
+      }
+      .flame > span {
+        display: inline-block;
+        animation: float 2s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-3px);
+        }
+      }
+      /* modal (instructions + attempt + feedback) */
+      .modalWrap {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.55);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 40;
+      }
+      .modal {
+        width: min(680px, 94%);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.07),
+          rgba(255, 255, 255, 0.04)
+        );
+        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      }
+      .modal .pad {
+        padding: 18px;
+      }
+      .steps {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .step {
+        height: 6px;
+        flex: 1;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .step.active {
+        background: linear-gradient(90deg, #60a5fa, #a78bfa);
+      }
+      .options {
+        display: grid;
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .opt {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.15);
+        cursor: pointer;
+      }
+      .opt input {
+        margin-right: 8px;
+      }
+      .feedback {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .icon {
+        font-size: 28px;
+      }
+      .toast {
+        position: fixed;
+        right: 18px;
+        bottom: 18px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(17, 24, 39, 0.85);
+        color: var(--ink);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        transform: translateY(8px);
+        transition: 0.3s;
+        z-index: 50;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .confetti {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 45;
+      }
+      .confetti i {
+        position: absolute;
+        width: 10px;
+        height: 14px;
+        background: hsl(var(--h) 90% 60%);
+        top: -16px;
+        left: var(--x);
+        transform: rotate(0deg);
+        animation: fall 1.6s linear forwards;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(100vh) rotate(360deg);
+        }
+      }
+      /* a11y */
+      :focus-visible {
+        outline: 2px solid #93c5fd;
+        outline-offset: 3px;
+        border-radius: 8px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- Sidebar -->
+      <aside class="side">
+        <div class="brand">Daily • Bite-Size</div>
+        <nav class="nav" aria-label="Student sections">
+          <button aria-current="page">🏠 Dashboard</button>
+          <button id="startChallengeBtn">▶ Start Today's Challenge</button>
+          <button id="settingsBtn">⚙️ Settings</button>
+          <a
+            href="index.htm"
+            style="
+              margin-top: 12px;
+              padding-top: 12px;
+              border-top: 1px solid var(--line);
+              color: var(--muted);
+              text-decoration: none;
+              display: block;
+            "
+            >🚪 Logout</a
+          >
+        </nav>
+      </aside>
+
+      <!-- Main -->
+      <main class="main">
+        <!-- Header row -->
+        <div class="row">
+          <h1>Hi, Omar 👋</h1>
+          <span class="pill right" id="greet">Good evening</span>
+        </div>
+
+        <div class="grid">
+          <!-- Left column -->
+          <section class="card pad" aria-labelledby="today">
+            <h2 id="today">Today’s Challenge</h2>
+            <p>
+              1 question • ~1 minute • <strong id="rewardMeta">+10 XP</strong>
+            </p>
+            <div class="div"></div>
+
+            <div class="kpis">
+              <div class="kpi">
+                <strong>🔥 Streak</strong>
+                <p>
+                  <span class="flame"><span>🔥</span></span>
+                  <span id="streak">0</span> days
+                </p>
+              </div>
+              <div class="kpi">
+                <strong>⭐ XP</strong>
+                <p><span id="xp">0</span></p>
+              </div>
+              <div class="kpi">
+                <strong>🎯 Next Badge</strong>
+                <p id="nextBadge">Bronze Learner</p>
+              </div>
+            </div>
+
+            <div class="div"></div>
+
+            <div aria-label="XP progress">
+              <div class="row" style="justify-content: space-between">
+                <p>XP to next badge</p>
+                <p><span id="xpNow">0</span>/<span id="xpGoal">30</span></p>
+              </div>
+              <div class="progress" aria-hidden="true">
+                <div class="bar" id="xpBar"></div>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top: 10px">
+              <button class="btn" id="primaryStart">Start Now</button>
+              <button class="btn ghost" id="learnWhy">Learn Why</button>
+            </div>
+          </section>
+
+          <!-- Right column -->
+          <section class="card pad" aria-labelledby="progress">
+            <h2 id="progress">Consistency Heatmap (Last 14 days)</h2>
+            <p class="muted">Green = done, Pink = missed</p>
+            <div class="heat" id="heat"></div>
+            <div class="legend" style="margin-top: 8px">
+              <span class="cell hit"></span> Done
+              <span class="cell miss"></span> Missed
+              <span class="cell"></span> Not started
+            </div>
+            <div class="div"></div>
+            <h2>Badges</h2>
+            <div class="badges">
+              <span class="badge" id="bBronze">🥉 Bronze (3d)</span>
+              <span class="badge lock" id="bSilver">🥈 Silver (7d)</span>
+              <span class="badge lock" id="bGold">🥇 Gold (14d)</span>
+            </div>
+            <div class="div"></div>
+            <h2 id="settingsSection">Notifications</h2>
+            <label class="row" style="gap: 8px">
+              <input id="remToggle" type="checkbox" /> Enable evening reminder
+            </label>
+            <p id="notif" class="muted">No notifications yet.</p>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Modal (Instructions → Attempt → Feedback) -->
+    <div
+      class="modalWrap"
+      id="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mTitle"
+      aria-describedby="mDesc"
+    >
+      <div class="modal">
+        <div class="pad">
+          <div class="steps">
+            <div class="step" id="s1"></div>
+            <div class="step" id="s2"></div>
+            <div class="step" id="s3"></div>
+          </div>
+          <div id="modalBody"></div>
+          <div class="row" style="margin-top: 10px">
+            <button class="btn ghost" id="closeModal">Exit</button>
+            <button class="btn right" id="nextModal">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="confetti" id="confetti"></div>
+
+    <script>
+      /* ===== Utilities ===== */
+      const $ = (s) => document.querySelector(s);
+      const todayKey = () => new Date().toISOString().slice(0, 10);
+      const yKey = () =>
+        new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+      /* ===== State (Student) ===== */
+      const state = {
+        xp: Number(localStorage.getItem("xp") || 0),
+        streak: Number(localStorage.getItem("streak") || 0),
+        lastDone: localStorage.getItem("lastDone") || "",
+        history: JSON.parse(localStorage.getItem("history") || "{}"),
+        reminders: localStorage.getItem("reminders") === "1",
+        challenge:
+          JSON.parse(localStorage.getItem("challenge") || "null") ||
+          seedChallenge(),
+      };
+      function seedChallenge() {
+        const c = {
+          type: "mcq",
+          prompt: "What is the capital of Finland?",
+          options: ["Oslo", "Helsinki", "Copenhagen"],
+          correct: 1,
+          reward: 10,
+          explain: "Helsinki is the capital of Finland.",
+        };
+        localStorage.setItem("challenge", JSON.stringify(c));
+        return c;
+      }
+
+      /* ===== Greeting ===== */
+      (function greet() {
+        const h = new Date().getHours();
+        $("#greet").textContent =
+          h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+      })();
+
+      /* ===== Render Dashboard (matches HTA steps 2,6,7,8) ===== */
+      function renderDash() {
+        $("#rewardMeta").textContent = `+${state.challenge.reward} XP`;
+        $("#xp").textContent = state.xp;
+        $("#streak").textContent = state.streak;
+
+        const goal = 30; // demo goal
+        $("#xpGoal").textContent = goal;
+        $("#xpNow").textContent = Math.min(state.xp % goal, goal);
+        $("#xpBar").style.width =
+          Math.min(100, ((state.xp % goal) / goal) * 100) + "%";
+
+        // Next badge by streak
+        let next = "Bronze Learner";
+        if (state.streak >= 3 && state.streak < 7) next = "Silver Learner";
+        if (state.streak >= 7 && state.streak < 14) next = "Gold Learner";
+        $("#nextBadge").textContent = next;
+
+        // Badge locks
+        $("#bBronze").classList.toggle("lock", state.streak < 3);
+        $("#bSilver").classList.toggle("lock", state.streak < 7);
+        $("#bGold").classList.toggle("lock", state.streak < 14);
+
+        // Heatmap
+        const heat = $("#heat");
+        heat.innerHTML = "";
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(Date.now() - i * 86400000)
+            .toISOString()
+            .slice(0, 10);
+          const c = document.createElement("div");
+          c.className = "cell";
+          if (state.history[d] === 1) c.classList.add("hit");
+          else if (state.history[d] === 0) c.classList.add("miss");
+          heat.appendChild(c);
+        }
+
+        // Reminder toggle + message
+        $("#remToggle").checked = state.reminders;
+        $("#notif").textContent =
+          state.lastDone === todayKey()
+            ? `Great job! Streak is safe for today.`
+            : `You haven't completed today's challenge yet.`;
+      }
+      renderDash();
+
+      /* ===== Modal flow (HTA steps 3→4→5 and then 6→7) ===== */
+      const modal = $("#modal");
+      const nextBtn = $("#nextModal");
+      const closeBtn = $("#closeModal");
+      let step = 1; // 1: Instructions, 2: Attempt, 3: Feedback
+      let selected = null; // chosen option index
+      let wasCorrect = false; // attempt result
+
+      function openModal() {
+        step = 1;
+        selected = null;
+        wasCorrect = false;
+        renderModal();
+        modal.style.display = "flex";
+      }
+      function closeModalFn() {
+        modal.style.display = "none";
+      }
+
+      function renderSteps() {
+        $("#s1").classList.toggle("active", step >= 1);
+        $("#s2").classList.toggle("active", step >= 2);
+        $("#s3").classList.toggle("active", step >= 3);
+      }
+
+      function renderModal() {
+        renderSteps();
+        const c = state.challenge;
+        const box = $("#modalBody");
+        if (step === 1) {
+          // HTA 3: Start challenge → instructions
+          box.innerHTML = `
+      <h2 id="mTitle">Instructions</h2>
+      <p id="mDesc">You’ll answer <strong>one quick question</strong>. You have ~1 minute. Keep it simple. You can skip the tips if you already know the topic.</p>
+      <ul>
+        <li>Read the question carefully.</li>
+        <li>Select one answer.</li>
+        <li>Submit to see instant feedback.</li>
+      </ul>
+    `;
+          nextBtn.textContent = "Start";
+        } else if (step === 2) {
+          // HTA 4: Attempt micro-task (MCQ)
+          let opts = c.options
+            .map(
+              (o, i) => `
+      <label class="opt"><input type="radio" name="opt"> ${escapeHtml(
+        o
+      )}</label>
+    `
+            )
+            .join("");
+          box.innerHTML = `
+      <h2>${escapeHtml(c.prompt)}</h2>
+      <div class="options" id="opts">${opts}</div>
+      <p class="muted">Choose one answer, then click Submit.</p>
+    `;
+          [...box.querySelectorAll(".opt")].forEach((el, i) => {
+            el.addEventListener("click", () => {
+              selected = i;
+              nextBtn.disabled = false;
+            });
+          });
+          nextBtn.disabled = selected === null;
+          nextBtn.textContent = "Submit";
+        } else {
+          // HTA 5: Feedback
+          const cIcon = wasCorrect ? "✅" : "💡";
+          const title = wasCorrect ? "Correct!" : "Good try";
+          box.innerHTML = `
+      <div class="feedback">
+        <div class="icon">${cIcon}</div>
+        <div>
+          <h2 style="margin:0">${title}</h2>
+          <p class="muted">${escapeHtml(
+            state.challenge.explain || "Short explanation appears here."
+          )}</p>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="reviewSimilar">Review similar</button>
+        <button class="btn ghost" id="learnWhy2">Learn why</button>
+      </div>
+    `;
+          $("#reviewSimilar").addEventListener("click", () =>
+            toast("Would load 1 more similar item (prototype).")
+          );
+          $("#learnWhy2").addEventListener("click", () =>
+            toast("Shows rationale/tips (prototype).")
+          );
+          nextBtn.textContent = "Finish";
+        }
+      }
+
+      nextBtn.addEventListener("click", () => {
+        if (step === 1) {
+          step = 2;
+          renderModal();
+          return;
+        }
+        if (step === 2) {
+          // Evaluate attempt
+          wasCorrect = selected === state.challenge.correct;
+          // Award (HTA 6) — only once per day
+          const today = todayKey();
+          const y = yKey();
+          if (state.lastDone !== today) {
+            state.xp += state.challenge.reward;
+            state.streak = state.lastDone === y ? state.streak + 1 : 1;
+            state.lastDone = today;
+            state.history[today] = 1;
+            persist();
+            confetti();
+            toast(`+${state.challenge.reward} XP • Streak: ${state.streak}`);
+          } else {
+            toast("Already completed today (no extra XP).");
+          }
+          renderDash();
+          step = 3;
+          renderModal();
+          return;
+        }
+        if (step === 3) {
+          closeModalFn();
+        }
+      });
+      closeBtn.addEventListener("click", closeModalFn);
+
+      /* Openers */
+      $("#startChallengeBtn").addEventListener("click", openModal);
+      $("#primaryStart").addEventListener("click", openModal);
+
+      /* Learn why (post action on dashboard) — HTA 7.1 */
+      $("#learnWhy").addEventListener("click", () =>
+        toast(state.challenge.explain || "Short explanation here.")
+      );
+
+      /* Settings (reminders) — HTA 8 */
+      $("#remToggle").addEventListener("change", (e) => {
+        state.reminders = e.target.checked;
+        localStorage.setItem("reminders", state.reminders ? "1" : "0");
+        toast(
+          state.reminders
+            ? "🔔 Evening reminder enabled."
+            : "🔕 Reminder disabled."
+        );
+      });
+
+      /* Evening reminder (local demo) — HTA 8 */
+      (function reminder() {
+        if (!state.reminders) return;
+        const hour = new Date().getHours();
+        const notDone = state.lastDone !== todayKey();
+        if (hour >= 18 && notDone)
+          setTimeout(
+            () => toast(`Don’t lose your streak — finish today’s challenge!`),
+            1100
+          );
+      })();
+
+      /* Settings button in sidebar scrolls to notifications section */
+      $("#settingsBtn").addEventListener("click", () => {
+        document
+          .querySelector("#settingsSection")
+          .scrollIntoView({ behavior: "smooth", block: "start" });
+        toast("Jumped to notification settings.");
+      });
+
+      /* Seed misses to fill heatmap visually */
+      (function seedMisses() {
+        for (let i = 14; i >= 1; i--) {
+          const d = new Date(Date.now() - i * 86400000)
+            .toISOString()
+            .slice(0, 10);
+          if (state.history[d] === undefined) state.history[d] = 0;
+        }
+        localStorage.setItem("history", JSON.stringify(state.history));
+      })();
+
+      /* Persist */
+      function persist() {
+        localStorage.setItem("xp", state.xp);
+        localStorage.setItem("streak", state.streak);
+        localStorage.setItem("lastDone", state.lastDone);
+        localStorage.setItem("history", JSON.stringify(state.history));
+      }
+
+      /* Toast + Confetti */
+      function toast(msg) {
+        const t = $("#toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 3000);
+      }
+      function confetti() {
+        const box = $("#confetti");
+        box.innerHTML = "";
+        for (let i = 0; i < 90; i++) {
+          const p = document.createElement("i");
+          p.style.setProperty("--x", Math.random() * 100 + "vw");
+          p.style.setProperty("--h", Math.floor(Math.random() * 360));
+          p.style.opacity = Math.random() * 0.9 + 0.1;
+          box.appendChild(p);
+        }
+        setTimeout(() => (box.innerHTML = ""), 1700);
+      }
+
+      /* Small helpers */
+      function escapeHtml(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[m])
+        );
+      }
+    </script>
+  </body>
+</html>

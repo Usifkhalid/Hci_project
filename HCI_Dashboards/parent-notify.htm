@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Notifications — Parent • Daily Bite-Size</title>
+    <style>
+      :root {
+        --bg1: #0b1020;
+        --bg2: #101423;
+        --ink: #e5e7eb;
+        --muted: #9aa3b2;
+        --line: rgba(255, 255, 255, 0.12);
+        --card: rgba(255, 255, 255, 0.06);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        color: var(--ink);
+        font-family: Inter, system-ui, Segoe UI, Roboto, Arial;
+        background: linear-gradient(180deg, var(--bg1), var(--bg2));
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+      }
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+      }
+      .side {
+        border-right: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .brand {
+        padding: 18px 16px;
+        font-weight: 800;
+        border-bottom: 1px solid var(--line);
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+        gap: 6px;
+      }
+      .nav a {
+        background: none;
+        border: 1px solid transparent;
+        color: var(--ink);
+        padding: 9px 11px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .nav a.is-active {
+        background: var(--card);
+        border-color: var(--line);
+      }
+      .main {
+        padding: 24px 22px 28px;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 6px;
+      }
+      p {
+        margin: 4px 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .card {
+        margin-top: 18px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        padding: 18px 18px 20px;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        font-size: 14px;
+        color: var(--ink);
+      }
+      input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="side">
+        <div class="brand">Daily • Bite-Size</div>
+        <nav class="nav" aria-label="Parent navigation">
+          <a href="parent.htm">🏠 Parent Dashboard</a>
+          <a href="parent-weekly.htm">📊 Weekly Report</a>
+          <a href="parent-notify.htm" class="is-active">🔔 Notifications</a>
+          <a href="parent-settings.htm">⚙️ Settings</a>
+          <a href="index.htm" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted);">🚪 Logout</a>
+        </nav>
+      </aside>
+      <main class="main">
+        <h1>Notifications</h1>
+        <p>Choose which alerts you want to receive about Omar’s learning.</p>
+        <section class="card">
+          <label><input type="checkbox" checked /> Daily completion alert</label>
+          <label><input type="checkbox" checked /> Weekly summary email</label>
+          <label><input type="checkbox" checked /> Missed‑challenge reminder</label>
+          <p style="margin-top: 10px; font-size: 12px; color: var(--muted)">
+            This page is a visual demo only; no real messages are sent.
+          </p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
+
+

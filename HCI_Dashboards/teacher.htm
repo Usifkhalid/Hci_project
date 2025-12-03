@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Teacher Dashboard — Daily Bite-Size</title>
+    <style>
+      :root {
+        --bg1: #020617;
+        --bg2: #020617;
+        --ink: #e5e7eb;
+        --muted: #9aa3b2;
+        --line: rgba(148, 163, 184, 0.4);
+        --card: rgba(15, 23, 42, 0.9);
+        --primary: #60a5fa;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          Segoe UI, Roboto, sans-serif;
+        color: var(--ink);
+        background: radial-gradient(
+            900px 650px at 0% 0%,
+            rgba(59, 130, 246, 0.35),
+            transparent 65%
+          ),
+          radial-gradient(
+            900px 650px at 100% 0%,
+            rgba(147, 51, 234, 0.35),
+            transparent 65%
+          ),
+          linear-gradient(180deg, var(--bg1), var(--bg2));
+      }
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 240px 1fr;
+      }
+      @media (max-width: 880px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+      }
+      .side {
+        border-right: 1px solid var(--line);
+        background: rgba(15, 23, 42, 0.92);
+        backdrop-filter: blur(10px);
+      }
+      .brand {
+        padding: 18px 16px;
+        border-bottom: 1px solid var(--line);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 11px;
+      }
+      .nav {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .nav a {
+        display: block;
+        text-decoration: none;
+        color: var(--ink);
+        padding: 9px 11px;
+        border-radius: 10px;
+        font-size: 13px;
+        border: 1px solid transparent;
+      }
+      .nav a.is-active {
+        background: rgba(37, 99, 235, 0.16);
+        border-color: rgba(96, 165, 250, 0.55);
+      }
+      .nav a span {
+        margin-left: 6px;
+      }
+      .main {
+        padding: 20px 18px 24px;
+      }
+      @media (max-width: 880px) {
+        .main {
+          padding: 18px 14px 22px;
+        }
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+      }
+      .sub {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .grid {
+        margin-top: 20px;
+        display: grid;
+        gap: 16px;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      }
+      @media (max-width: 1024px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        padding: 16px 16px 18px;
+      }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+      p {
+        margin: 4px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        padding: 5px 10px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .quick-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+      }
+      @media (max-width: 640px) {
+        .quick-links {
+          grid-template-columns: 1fr;
+        }
+      }
+      .link-card {
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        background: rgba(15, 23, 42, 0.95);
+        padding: 10px 12px;
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .link-card span {
+        font-size: 11px;
+        color: var(--muted);
+        display: block;
+        margin-top: 2px;
+      }
+      .stat-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      .stat {
+        flex: 1 1 100px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        font-size: 12px;
+      }
+      .stat strong {
+        display: block;
+        margin-bottom: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="side">
+        <div class="brand">Daily • Bite-Size</div>
+        <nav class="nav" aria-label="Teacher navigation">
+          <a href="teacher.htm" class="is-active"
+            >🏫 <span>Dashboard Home</span></a
+          >
+          <a href="teacher-create.htm">📝 <span>Create / Assign</span></a>
+          <a href="teacher-progress.htm">📋 <span>Class Progress</span></a>
+          <a href="teacher-reports.htm">📊 <span>Weekly Report</span></a>
+          <a href="teacher-notify.htm">🔔 <span>Notifications</span></a>
+          <a href="teacher-library.htm">📚 <span>Content Library</span></a>
+          <a href="index.htm" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted);">🚪 <span>Logout</span></a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header>
+          <h1>Welcome, Ms. Salma 👋</h1>
+          <p class="sub">Grade 10 Science • Daily micro‑challenges overview</p>
+        </header>
+
+        <section class="grid">
+          <section class="card">
+            <h2>Today at a glance</h2>
+            <p>
+              Lightweight summary for this class. Detailed tools live on their
+              own pages.
+            </p>
+            <div class="stat-row">
+              <div class="stat">
+                <strong>📌 Today’s challenge</strong>
+                <span>MCQ • Geography • +10 XP</span>
+              </div>
+              <div class="stat">
+                <strong>✅ Completed today</strong>
+                <span>18 / 24 students</span>
+              </div>
+              <div class="stat">
+                <strong>⚠ Low engagement</strong>
+                <span>3 students below 3‑day streak</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Quick actions</h2>
+            <p>Jump straight into the flow you need.</p>
+            <div class="quick-links">
+              <a class="link-card" href="teacher-create.htm">
+                <div>
+                  Create / assign
+                  <span>Write a 1‑minute question and publish.</span>
+                </div>
+                <div>➜</div>
+              </a>
+              <a class="link-card" href="teacher-progress.htm">
+                <div>
+                  View class progress
+                  <span>Scan streaks and who still needs to finish.</span>
+                </div>
+                <div>➜</div>
+              </a>
+              <a class="link-card" href="teacher-reports.htm">
+                <div>
+                  Weekly snapshot
+                  <span>See completion across the last 7 days.</span>
+                </div>
+                <div>➜</div>
+              </a>
+              <a class="link-card" href="teacher-notify.htm">
+                <div>
+                  Adjust notifications
+                  <span>Control daily, weekly, and low‑engagement alerts.</span>
+                </div>
+                <div>➜</div>
+              </a>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

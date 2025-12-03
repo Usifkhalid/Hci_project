@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Daily Bite-Size — Login Portal</title>
+    <style>
+      :root {
+        --bg1: #020617;
+        --bg2: #020617;
+        --ink: #e5e7eb;
+        --muted: #9aa3b2;
+        --line: rgba(148, 163, 184, 0.35);
+        --card: rgba(15, 23, 42, 0.8);
+        --primary: #60a5fa;
+        --primary-soft: rgba(96, 165, 250, 0.18);
+        --radius-lg: 22px;
+        --radius-md: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+          Segoe UI, Roboto, sans-serif;
+        color: var(--ink);
+        background: radial-gradient(
+            900px 650px at 0% 0%,
+            rgba(59, 130, 246, 0.35),
+            transparent 65%
+          ),
+          radial-gradient(
+            900px 650px at 100% 0%,
+            rgba(147, 51, 234, 0.35),
+            transparent 65%
+          ),
+          radial-gradient(
+            800px 650px at 50% 100%,
+            rgba(52, 211, 153, 0.25),
+            transparent 70%
+          ),
+          linear-gradient(180deg, var(--bg1), var(--bg2));
+      }
+      .shell {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 18px;
+      }
+      .frame {
+        width: min(960px, 100%);
+        border-radius: 26px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: linear-gradient(
+          135deg,
+          rgba(15, 23, 42, 0.98),
+          rgba(15, 23, 42, 0.92)
+        );
+        box-shadow: 0 28px 90px rgba(15, 23, 42, 0.9);
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        overflow: hidden;
+      }
+      @media (max-width: 880px) {
+        .frame {
+          grid-template-columns: 1fr;
+          border-radius: 22px;
+        }
+      }
+      .hero {
+        padding: 28px 26px 26px;
+        border-right: 1px solid rgba(30, 41, 59, 0.9);
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(96, 165, 250, 0.25),
+            transparent 60%
+          ),
+          radial-gradient(
+            circle at 100% 0,
+            rgba(129, 140, 248, 0.3),
+            transparent 65%
+          ),
+          linear-gradient(145deg, #020617 0%, #020617 60%, #020617 100%);
+      }
+      @media (max-width: 880px) {
+        .hero {
+          border-right: none;
+          border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+        }
+      }
+      .brandRow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+      .logoDot {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 20%, #e5e7eb, #93c5fd);
+        box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.6),
+          0 18px 45px rgba(37, 99, 235, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 15px;
+        color: #020617;
+      }
+      .brandTitle {
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 11px;
+        color: rgba(148, 163, 184, 0.95);
+      }
+      .pill {
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        padding: 6px 10px;
+        font-size: 11px;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(15, 23, 42, 0.85);
+      }
+      h1 {
+        margin: 4px 0 12px;
+        font-size: clamp(26px, 2.8vw, 34px);
+        letter-spacing: -0.03em;
+      }
+      .lead {
+        margin: 0;
+        font-size: 15px;
+        color: var(--muted);
+        max-width: 26rem;
+      }
+      .heroGrid {
+        margin-top: 28px;
+        display: grid;
+        gap: 10px;
+      }
+      .miniCard {
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(96, 165, 250, 0.16),
+            transparent 55%
+          ),
+          rgba(15, 23, 42, 0.92);
+        padding: 12px 14px;
+        font-size: 13px;
+      }
+      .miniLabel {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: rgba(148, 163, 184, 0.9);
+        margin-bottom: 4px;
+      }
+      .metric {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .login {
+        padding: 26px 24px 22px;
+        position: relative;
+      }
+      .loginHeader {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .badgeSoft {
+        font-size: 11px;
+        border-radius: 999px;
+        padding: 5px 10px;
+        border: 1px solid rgba(129, 140, 248, 0.6);
+        background: rgba(15, 23, 42, 0.92);
+        color: rgba(191, 219, 254, 0.95);
+      }
+      .tabs {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        gap: 4px;
+      }
+      .tabs button {
+        border-radius: 999px;
+        border: none;
+        padding: 6px 10px;
+        font-size: 11px;
+        background: transparent;
+        color: rgba(148, 163, 184, 0.9);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tabs button[aria-pressed="true"] {
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(96, 165, 250, 0.45),
+            transparent 60%
+          ),
+          rgba(15, 23, 42, 0.98);
+        color: #eff6ff;
+        box-shadow: 0 0 0 1px rgba(15, 23, 42, 1),
+          0 12px 30px rgba(37, 99, 235, 0.6);
+      }
+      form {
+        margin-top: 12px;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: rgba(148, 163, 184, 0.95);
+        margin-bottom: 4px;
+      }
+      .field {
+        margin-bottom: 12px;
+      }
+      input[type="text"],
+      input[type="password"] {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid rgba(30, 64, 175, 0.7);
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(148, 163, 184, 0.25),
+            transparent 60%
+          ),
+          rgba(15, 23, 42, 0.98);
+        padding: 10px 11px;
+        font-size: 13px;
+        color: var(--ink);
+        outline: none;
+      }
+      input::placeholder {
+        color: rgba(148, 163, 184, 0.7);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .hint {
+        font-size: 11px;
+        color: rgba(148, 163, 184, 0.9);
+      }
+      .primary {
+        border-radius: 999px;
+        border: none;
+        padding: 9px 16px;
+        font-size: 13px;
+        font-weight: 650;
+        background: linear-gradient(135deg, #93c5fd, #60a5fa);
+        color: #020617;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 14px 40px rgba(37, 99, 235, 0.7),
+          0 0 0 1px rgba(15, 23, 42, 0.9);
+      }
+      .primary span {
+        font-size: 15px;
+      }
+      .switch {
+        margin-top: 8px;
+        font-size: 11px;
+        color: rgba(148, 163, 184, 0.95);
+      }
+      .switch button {
+        background: none;
+        border: none;
+        color: #bfdbfe;
+        font-size: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+        padding: 0;
+      }
+      .meta {
+        margin-top: 14px;
+        min-height: 0;
+      }
+      :focus-visible {
+        outline: 2px solid #93c5fd;
+        outline-offset: 3px;
+        border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="frame">
+        <section class="hero" aria-label="Daily Bite-Size overview">
+          <div class="brandRow">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <div class="logoDot">DB</div>
+              <div>
+                <div class="brandTitle">Daily • Bite-Size</div>
+                <div style="font-size: 12px; color: #e5e7eb; margin-top: 2px">
+                  Micro-learning dashboards for your class.
+                </div>
+              </div>
+            </div>
+            <span class="pill">
+              <span
+                style="
+                  width: 8px;
+                  height: 8px;
+                  border-radius: 999px;
+                  background: radial-gradient(
+                    circle at 30% 20%,
+                    #bbf7d0,
+                    #22c55e
+                  );
+                  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.7);
+                "
+              ></span>
+              Live demo
+            </span>
+          </div>
+
+          <h1>Daily bite-sized learning.</h1>
+          <p class="lead">One portal with a simple view for each role.</p>
+
+          <div class="heroGrid" aria-hidden="true">
+            <div class="miniCard">
+              <div class="miniLabel">For students</div>
+              <div class="metric">1-minute daily challenge • XP & streaks</div>
+            </div>
+            <div class="miniCard">
+              <div class="miniLabel">For parents</div>
+              <div class="metric">
+                Simple progress view & encouragement tools
+              </div>
+            </div>
+            <div class="miniCard">
+              <div class="miniLabel">For teachers</div>
+              <div class="metric">
+                Create, assign, and review class snapshots
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="login" aria-label="Role-based login">
+          <div class="loginHeader">
+            <div>
+              <div
+                style="font-size: 13px; font-weight: 600; margin-bottom: 4px"
+              >
+                Sign in to your space
+              </div>
+              <div style="font-size: 11px; color: rgba(148, 163, 184, 0.9)">
+                This is a front-end demo — no real accounts required.
+              </div>
+            </div>
+            <span class="badgeSoft">Prototype • No backend</span>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Choose role">
+            <button
+              type="button"
+              role="tab"
+              id="tab-student"
+              aria-selected="true"
+              aria-pressed="true"
+              data-role="student"
+            >
+              🎓 <span>Student</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-parent"
+              aria-selected="false"
+              aria-pressed="false"
+              data-role="parent"
+            >
+              🧑‍👦 <span>Parent</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-teacher"
+              aria-selected="false"
+              aria-pressed="false"
+              data-role="teacher"
+            >
+              👩‍🏫 <span>Teacher</span>
+            </button>
+          </div>
+
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <label for="username">Username</label>
+              <input
+                id="username"
+                type="text"
+                autocomplete="username"
+                placeholder="e.g. student1, parent1, teacher1"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="At least 8 characters"
+                required
+              />
+            </div>
+            <div class="row">
+              <p class="hint" id="roleHint">Student • student1 / learn123</p>
+              <button type="submit" class="primary">
+                Continue to dashboard <span>↗</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="switch">
+            Want to view a different perspective?
+            <button type="button" id="cycleRole">Cycle roles</button>
+          </div>
+
+          <div class="meta"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => [...document.querySelectorAll(s)];
+
+      const tabOrder = ["student", "parent", "teacher"];
+      let currentRole = "student";
+
+      // Simple demo credentials (front-end only — not secure)
+      const CREDS = {
+        student: { username: "student1", password: "learn123" },
+        parent: { username: "parent1", password: "parent123" },
+        teacher: { username: "teacher1", password: "teach123" },
+      };
+
+      function setRole(role) {
+        currentRole = role;
+        $$(".tabs button").forEach((btn) => {
+          const isActive = btn.getAttribute("data-role") === role;
+          btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+          btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+        const label =
+          role === "student"
+            ? "Student"
+            : role === "parent"
+            ? "Parent"
+            : "Teacher";
+        const c = CREDS[role];
+        $("#roleHint").innerHTML =
+          "You’re about to open the <strong>" +
+          label +
+          "</strong> dashboard. Try <strong>" +
+          c.username +
+          " / " +
+          c.password +
+          "</strong>.";
+      }
+
+      $$(".tabs button").forEach((btn) =>
+        btn.addEventListener("click", () =>
+          setRole(btn.getAttribute("data-role"))
+        )
+      );
+
+      $("#cycleRole").addEventListener("click", () => {
+        const idx = tabOrder.indexOf(currentRole);
+        const next = tabOrder[(idx + 1) % tabOrder.length];
+        setRole(next);
+      });
+
+      $("#loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const u = $("#username").value.trim();
+        const p = $("#password").value;
+        const expected = CREDS[currentRole];
+
+        if (!u || !p) {
+          $("#roleHint").textContent =
+            "Please enter both a username and password.";
+          return;
+        }
+
+        if (u !== expected.username || p !== expected.password) {
+          $("#roleHint").textContent =
+            "Invalid credentials for this role. Use " +
+            expected.username +
+            " / " +
+            expected.password +
+            ".";
+          return;
+        }
+
+        let target = "student.htm";
+        if (currentRole === "parent") target = "parent.htm";
+        if (currentRole === "teacher") target = "teacher.htm";
+        window.location.href = target;
+      });
+    </script>
+  </body>
+</html>
